@@ -139,7 +139,10 @@ const Index = () => {
       {/* Header */}
       <header className="sticky top-0 z-30 border-b bg-card/80 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <h1 className="text-xl font-bold tracking-tight">Tax Payment Tracker</h1>
+          <div className="flex items-center gap-3">
+            <img src="/favicon.ico" alt="BoardPay Logo" className="h-10 w-5" />
+            <h1 className="text-xl font-bold tracking-tight">Tax Payment Tracker</h1>
+          </div>
           <Button variant="ghost" size="sm" onClick={signOut} className="gap-2 text-muted-foreground">
             <LogOut className="h-4 w-4" /> Sign Out
           </Button>

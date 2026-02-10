@@ -53,7 +53,7 @@ const Auth = () => {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <img src="/favicon.ico" alt="BoardPay Logo" className="h-12 w-12" />
+            <img src="/favicon.ico" alt="BoardPay Logo" className="h-16 w-8" />
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">
             BoardPay
