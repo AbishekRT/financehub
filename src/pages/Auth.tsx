@@ -52,8 +52,11 @@ const Auth = () => {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
+          <div className="flex justify-center mb-4">
+            <img src="/favicon.ico" alt="BoardPay Logo" className="h-12 w-12" />
+          </div>
           <CardTitle className="text-2xl font-bold tracking-tight">
-            Tax Payment Tracker
+            BoardPay
           </CardTitle>
           <CardDescription>
             {isLogin ? "Sign in to your account" : "Create a new account"}
