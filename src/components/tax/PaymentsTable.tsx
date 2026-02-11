@@ -8,7 +8,7 @@ import StatusBadge from "./StatusBadge";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Payment = Tables<"tax_payments">;
-type SortKey = "invoice_date" | "company" | "vendor_name" | "vendor_code" | "requested_amount" | "approved_amount" | "deducted_amount" | "status" | "po_number";
+type SortKey = "invoice_date" | "company" | "vendor_name" | "requested_amount" | "approved_amount" | "status";
 
 interface Props {
   payments: Payment[];
@@ -58,22 +58,19 @@ const PaymentsTable = ({ payments, page, pageSize, onPageChange, currentUserId, 
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent bg-muted/40">
-              <TableHead><SortHeader label="Invoice Date" field="invoice_date" /></TableHead>
+              <TableHead><SortHeader label="Date" field="invoice_date" /></TableHead>
               <TableHead><SortHeader label="Company" field="company" /></TableHead>
               <TableHead><SortHeader label="Vendor" field="vendor_name" /></TableHead>
-              <TableHead><SortHeader label="Code" field="vendor_code" /></TableHead>
               <TableHead className="text-right"><SortHeader label="Requested" field="requested_amount" /></TableHead>
               <TableHead className="text-right"><SortHeader label="Approved" field="approved_amount" /></TableHead>
-              <TableHead className="text-right"><SortHeader label="Deducted" field="deducted_amount" /></TableHead>
               <TableHead><SortHeader label="Status" field="status" /></TableHead>
-              <TableHead><SortHeader label="PayDD Case ID" field="po_number" /></TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {paged.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={10} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
                   No records found
                 </TableCell>
               </TableRow>
@@ -82,15 +79,12 @@ const PaymentsTable = ({ payments, page, pageSize, onPageChange, currentUserId, 
                 const isOwner = currentUserId === p.user_id;
                 return (
                   <TableRow key={p.id} className="hover:bg-muted/30 transition-colors">
-                    <TableCell>{p.invoice_date ? format(new Date(p.invoice_date), "dd MMM yyyy") : "—"}</TableCell>
+                    <TableCell className="whitespace-nowrap">{p.invoice_date ? format(new Date(p.invoice_date), "dd MMM yy") : "—"}</TableCell>
                     <TableCell className="font-medium">{p.company}</TableCell>
-                    <TableCell>{p.vendor_name || "—"}</TableCell>
-                    <TableCell>{p.vendor_code || "—"}</TableCell>
+                    <TableCell className="max-w-[150px] truncate">{p.vendor_name || "—"}</TableCell>
                     <TableCell className="text-right font-medium tabular-nums">{p.requested_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
                     <TableCell className="text-right font-medium tabular-nums">{p.approved_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-                    <TableCell className="text-right font-medium tabular-nums">{(p.deducted_amount ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
                     <TableCell><StatusBadge status={p.status} /></TableCell>
-                    <TableCell>{p.po_number || "—"}</TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-1">
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onView(p)} title="View">
