@@ -54,11 +54,10 @@ const PaymentsTable = ({ payments, page, pageSize, onPageChange, currentUserId, 
 
   return (
     <div>
-      <div className="rounded-lg border bg-card overflow-x-auto">
+      <div className="rounded-lg border bg-card overflow-x-auto shadow-sm">
         <Table>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead>Created By</TableHead>
+            <TableRow className="hover:bg-transparent bg-muted/40">
               <TableHead><SortHeader label="Invoice Date" field="invoice_date" /></TableHead>
               <TableHead><SortHeader label="Company" field="company" /></TableHead>
               <TableHead><SortHeader label="Vendor" field="vendor_name" /></TableHead>
@@ -74,7 +73,7 @@ const PaymentsTable = ({ payments, page, pageSize, onPageChange, currentUserId, 
           <TableBody>
             {paged.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={11} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={10} className="h-24 text-center text-muted-foreground">
                   No records found
                 </TableCell>
               </TableRow>
@@ -82,15 +81,14 @@ const PaymentsTable = ({ payments, page, pageSize, onPageChange, currentUserId, 
               paged.map((p) => {
                 const isOwner = currentUserId === p.user_id;
                 return (
-                  <TableRow key={p.id}>
-                    <TableCell className="font-medium">{profiles[p.user_id] || "Unknown"}</TableCell>
+                  <TableRow key={p.id} className="hover:bg-muted/30 transition-colors">
                     <TableCell>{p.invoice_date ? format(new Date(p.invoice_date), "dd MMM yyyy") : "—"}</TableCell>
-                    <TableCell>{p.company}</TableCell>
+                    <TableCell className="font-medium">{p.company}</TableCell>
                     <TableCell>{p.vendor_name || "—"}</TableCell>
                     <TableCell>{p.vendor_code || "—"}</TableCell>
-                    <TableCell className="text-right font-medium">{p.requested_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-                    <TableCell className="text-right font-medium">{p.approved_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-                    <TableCell className="text-right font-medium">{(p.deducted_amount ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">{p.requested_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">{p.approved_amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">{(p.deducted_amount ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
                     <TableCell><StatusBadge status={p.status} /></TableCell>
                     <TableCell>{p.po_number || "—"}</TableCell>
                     <TableCell>

@@ -167,7 +167,7 @@ const Index = () => {
         onDateRangeChange={(r) => { setDateRange(r); setPage(1); }}
         onAddNew={handleAddNew}
         onExportExcel={() => exportToExcel(filtered)}
-        onExportPdf={() => exportToPdf(filtered)}
+        onExportPdf={() => exportToPdf(filtered, payments, dateRange)}
         workFilter={workFilter}
         onWorkFilterChange={(w) => { setWorkFilter(w); setPage(1); }}
       />

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,7 +13,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+
+interface AreaManager {
+  id: string;
+  company: string;
+  area_manager_name: string;
+  district: string;
+}
 
 const schema = z
   .object({
@@ -55,6 +63,8 @@ interface Props {
 }
 
 const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loading }: Props) => {
+  const [areaManagers, setAreaManagers] = useState<AreaManager[]>([]);
+
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -66,9 +76,31 @@ const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loadin
   });
 
   const status = form.watch("status");
+  const company = form.watch("company");
   const requested = form.watch("requested_amount");
   const approved = form.watch("approved_amount");
   const deducted = (requested || 0) - (approved || 0);
+
+  // Fetch area managers
+  useEffect(() => {
+    const fetch = async () => {
+      const { data } = await supabase.from("area_managers").select("*").order("area_manager_name");
+      if (data) setAreaManagers(data as AreaManager[]);
+    };
+    fetch();
+  }, []);
+
+  // Filter area managers by selected company
+  const filteredManagers = areaManagers.filter((am) => am.company === company);
+
+  // Auto-update district when area manager changes
+  const handleAreaManagerChange = (name: string) => {
+    form.setValue("area_manager", name);
+    const match = areaManagers.find((am) => am.area_manager_name === name && am.company === company);
+    if (match) {
+      form.setValue("district", match.district);
+    }
+  };
 
   useEffect(() => {
     if (defaultValues) {
@@ -142,7 +174,12 @@ const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loadin
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Company *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select onValueChange={(val) => {
+                      field.onChange(val);
+                      // Reset area manager and district when company changes
+                      form.setValue("area_manager", "");
+                      form.setValue("district", "");
+                    }} value={field.value}>
                       <FormControl>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                       </FormControl>
@@ -160,12 +197,33 @@ const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loadin
                 <FormItem><FormLabel>Entity</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
               )} />
 
-              <FormField control={form.control} name="district" render={({ field }) => (
-                <FormItem><FormLabel>District</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-              )} />
+              {/* Area Manager dropdown */}
+              <FormField
+                control={form.control}
+                name="area_manager"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Area Manager</FormLabel>
+                    <Select onValueChange={handleAreaManagerChange} value={field.value || ""}>
+                      <FormControl>
+                        <SelectTrigger><SelectValue placeholder="Select area manager" /></SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {filteredManagers.map((am) => (
+                          <SelectItem key={am.id} value={am.area_manager_name}>
+                            {am.area_manager_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-              <FormField control={form.control} name="area_manager" render={({ field }) => (
-                <FormItem><FormLabel>Area Manager</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+              {/* District (auto-filled, read-only) */}
+              <FormField control={form.control} name="district" render={({ field }) => (
+                <FormItem><FormLabel>District</FormLabel><FormControl><Input {...field} readOnly className="bg-muted" /></FormControl><FormMessage /></FormItem>
               )} />
 
               <FormField control={form.control} name="vendor_name" render={({ field }) => (
