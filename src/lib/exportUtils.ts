@@ -15,7 +15,7 @@ const columns = [
   "Approved",
   "Deducted",
   "Status",
-  "PO Number",
+  "PayDD Case ID",
   "Cheque #",
   "Remarks",
 ];

@@ -2,29 +2,31 @@ import { useState, useEffect, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
-import { LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import SummaryCards from "@/components/tax/SummaryCards";
 import FiltersBar from "@/components/tax/FiltersBar";
 import PaymentsTable from "@/components/tax/PaymentsTable";
 import PaymentFormDialog from "@/components/tax/PaymentFormDialog";
+import ViewPaymentDialog from "@/components/tax/ViewPaymentDialog";
 import { exportToExcel, exportToPdf } from "@/lib/exportUtils";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Payment = Tables<"tax_payments">;
 
 const Index = () => {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [profiles, setProfiles] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
   const [editingPayment, setEditingPayment] = useState<Payment | null>(null);
+  const [viewingPayment, setViewingPayment] = useState<Payment | null>(null);
   const [saving, setSaving] = useState(false);
 
   // Filters
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [dateRange, setDateRange] = useState<{ from?: Date; to?: Date }>({});
+  const [workFilter, setWorkFilter] = useState<"all" | "my">("all");
   const [page, setPage] = useState(1);
 
   const fetchPayments = async () => {
@@ -40,12 +42,25 @@ const Index = () => {
     setLoading(false);
   };
 
+  const fetchProfiles = async () => {
+    const { data } = await supabase.from("profiles").select("id, display_name");
+    if (data) {
+      const map: Record<string, string> = {};
+      data.forEach((p) => { map[p.id] = p.display_name || "Unknown"; });
+      setProfiles(map);
+    }
+  };
+
   useEffect(() => {
     fetchPayments();
+    fetchProfiles();
   }, []);
 
   const filtered = useMemo(() => {
     let result = payments;
+    if (workFilter === "my" && user) {
+      result = result.filter((p) => p.user_id === user.id);
+    }
     if (statusFilter.length > 0) {
       result = result.filter((p) => statusFilter.includes(p.status));
     }
@@ -67,7 +82,7 @@ const Index = () => {
       });
     }
     return result;
-  }, [payments, statusFilter, search, dateRange]);
+  }, [payments, statusFilter, search, dateRange, workFilter, user]);
 
   const handleSubmit = async (data: any) => {
     if (!user) return;
@@ -116,9 +131,14 @@ const Index = () => {
     setSaving(false);
   };
 
-  const handleRowClick = (payment: Payment) => {
-    setEditingPayment(payment);
-    setFormOpen(true);
+  const handleDelete = async (payment: Payment) => {
+    const { error } = await supabase.from("tax_payments").delete().eq("id", payment.id);
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success("Record deleted");
+      fetchPayments();
+    }
   };
 
   const handleAddNew = () => {
@@ -128,55 +148,42 @@ const Index = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-[60vh] items-center justify-center">
         <p className="text-muted-foreground">Loading...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b bg-card/80 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <img src="/favicon.ico" alt="BoardPay Logo" className="h-10 w-5" />
-            <h1 className="text-xl font-bold tracking-tight">Tax Payment Tracker</h1>
-          </div>
-          <Button variant="ghost" size="sm" onClick={signOut} className="gap-2 text-muted-foreground">
-            <LogOut className="h-4 w-4" /> Sign Out
-          </Button>
-        </div>
-      </header>
+    <div className="space-y-6 px-4 py-6 sm:px-6">
+      <SummaryCards payments={filtered} />
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
-        {/* Summary */}
-        <SummaryCards payments={filtered} />
+      <FiltersBar
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        search={search}
+        onSearchChange={(s) => { setSearch(s); setPage(1); }}
+        dateRange={dateRange}
+        onDateRangeChange={(r) => { setDateRange(r); setPage(1); }}
+        onAddNew={handleAddNew}
+        onExportExcel={() => exportToExcel(filtered)}
+        onExportPdf={() => exportToPdf(filtered)}
+        workFilter={workFilter}
+        onWorkFilterChange={(w) => { setWorkFilter(w); setPage(1); }}
+      />
 
-        {/* Filters */}
-        <FiltersBar
-          statusFilter={statusFilter}
-          onStatusFilterChange={setStatusFilter}
-          search={search}
-          onSearchChange={(s) => { setSearch(s); setPage(1); }}
-          dateRange={dateRange}
-          onDateRangeChange={(r) => { setDateRange(r); setPage(1); }}
-          onAddNew={handleAddNew}
-          onExportExcel={() => exportToExcel(filtered)}
-          onExportPdf={() => exportToPdf(filtered)}
-        />
+      <PaymentsTable
+        payments={filtered}
+        page={page}
+        pageSize={20}
+        onPageChange={setPage}
+        currentUserId={user?.id}
+        profiles={profiles}
+        onView={(p) => setViewingPayment(p)}
+        onEdit={(p) => { setEditingPayment(p); setFormOpen(true); }}
+        onDelete={handleDelete}
+      />
 
-        {/* Table */}
-        <PaymentsTable
-          payments={filtered}
-          onRowClick={handleRowClick}
-          page={page}
-          pageSize={20}
-          onPageChange={setPage}
-        />
-      </main>
-
-      {/* Form Dialog */}
       <PaymentFormDialog
         open={formOpen}
         onOpenChange={(open) => {
@@ -186,6 +193,13 @@ const Index = () => {
         onSubmit={handleSubmit}
         defaultValues={editingPayment}
         loading={saving}
+      />
+
+      <ViewPaymentDialog
+        open={!!viewingPayment}
+        onOpenChange={(open) => { if (!open) setViewingPayment(null); }}
+        payment={viewingPayment}
+        creatorName={viewingPayment ? profiles[viewingPayment.user_id] : undefined}
       />
     </div>
   );

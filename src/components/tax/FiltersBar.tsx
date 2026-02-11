@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { format } from "date-fns";
 import { CalendarIcon, Search, Plus, FileSpreadsheet, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,8 @@ interface FiltersBarProps {
   onAddNew: () => void;
   onExportExcel: () => void;
   onExportPdf: () => void;
+  workFilter: "all" | "my";
+  onWorkFilterChange: (filter: "all" | "my") => void;
 }
 
 const statuses = ["In Progress", "Challenge", "Completed"];
@@ -36,6 +37,8 @@ const FiltersBar = ({
   onAddNew,
   onExportExcel,
   onExportPdf,
+  workFilter,
+  onWorkFilterChange,
 }: FiltersBarProps) => {
   const toggleStatus = (s: string) => {
     if (statusFilter.includes(s)) {
@@ -46,72 +49,92 @@ const FiltersBar = ({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {/* Status filter buttons */}
-      <div className="flex gap-1.5">
-        {statuses.map((s) => (
-          <Button
-            key={s}
-            variant={statusFilter.includes(s) ? "default" : "outline"}
-            size="sm"
-            onClick={() => toggleStatus(s)}
-            className="gap-1.5"
-          >
-            <span className={cn("h-2 w-2 rounded-full", statusColors[s])} />
-            {s}
-          </Button>
-        ))}
+    <div className="space-y-3">
+      {/* Work filter toggle */}
+      <div className="flex gap-1">
+        <Button
+          variant={workFilter === "all" ? "default" : "outline"}
+          size="sm"
+          onClick={() => onWorkFilterChange("all")}
+        >
+          All Work
+        </Button>
+        <Button
+          variant={workFilter === "my" ? "default" : "outline"}
+          size="sm"
+          onClick={() => onWorkFilterChange("my")}
+        >
+          My Work
+        </Button>
       </div>
 
-      {/* Search */}
-      <div className="relative flex-1 min-w-[200px]">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder="Search vendor name or code..."
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9"
-        />
-      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        {/* Status filter buttons */}
+        <div className="flex gap-1.5">
+          {statuses.map((s) => (
+            <Button
+              key={s}
+              variant={statusFilter.includes(s) ? "default" : "outline"}
+              size="sm"
+              onClick={() => toggleStatus(s)}
+              className="gap-1.5"
+            >
+              <span className={cn("h-2 w-2 rounded-full", statusColors[s])} />
+              {s}
+            </Button>
+          ))}
+        </div>
 
-      {/* Date range picker */}
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline" size="sm" className="gap-2">
-            <CalendarIcon className="h-4 w-4" />
-            {dateRange.from ? (
-              dateRange.to ? (
-                <>{format(dateRange.from, "dd MMM")} – {format(dateRange.to, "dd MMM yyyy")}</>
-              ) : (
-                format(dateRange.from, "dd MMM yyyy")
-              )
-            ) : (
-              "Select week"
-            )}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="end">
-          <Calendar
-            mode="range"
-            selected={dateRange as any}
-            onSelect={(range: any) => onDateRangeChange(range || {})}
-            numberOfMonths={2}
-            initialFocus
-            className="p-3 pointer-events-auto"
+        {/* Search */}
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search vendor name or code..."
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="pl-9"
           />
-        </PopoverContent>
-      </Popover>
+        </div>
 
-      {/* Actions */}
-      <Button size="sm" onClick={onAddNew} className="gap-1.5">
-        <Plus className="h-4 w-4" /> Add Record
-      </Button>
-      <Button variant="outline" size="sm" onClick={onExportExcel} className="gap-1.5">
-        <FileSpreadsheet className="h-4 w-4" /> Excel
-      </Button>
-      <Button variant="outline" size="sm" onClick={onExportPdf} className="gap-1.5">
-        <FileText className="h-4 w-4" /> PDF
-      </Button>
+        {/* Date range picker */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="gap-2">
+              <CalendarIcon className="h-4 w-4" />
+              {dateRange.from ? (
+                dateRange.to ? (
+                  <>{format(dateRange.from, "dd MMM")} – {format(dateRange.to, "dd MMM yyyy")}</>
+                ) : (
+                  format(dateRange.from, "dd MMM yyyy")
+                )
+              ) : (
+                "Select week"
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="end">
+            <Calendar
+              mode="range"
+              selected={dateRange as any}
+              onSelect={(range: any) => onDateRangeChange(range || {})}
+              numberOfMonths={2}
+              initialFocus
+              className="p-3 pointer-events-auto"
+            />
+          </PopoverContent>
+        </Popover>
+
+        {/* Actions */}
+        <Button size="sm" onClick={onAddNew} className="gap-1.5">
+          <Plus className="h-4 w-4" /> Add Record
+        </Button>
+        <Button variant="outline" size="sm" onClick={onExportExcel} className="gap-1.5">
+          <FileSpreadsheet className="h-4 w-4" /> Excel
+        </Button>
+        <Button variant="outline" size="sm" onClick={onExportPdf} className="gap-1.5">
+          <FileText className="h-4 w-4" /> PDF
+        </Button>
+      </div>
     </div>
   );
 };

@@ -38,6 +38,10 @@ const schema = z
   .refine((d) => d.status !== "Completed" || (d.cheque_number && d.cheque_number.length > 0), {
     message: "Cheque number is required when Completed",
     path: ["cheque_number"],
+  })
+  .refine((d) => d.status !== "Completed" || (d.po_number && d.po_number.length > 0), {
+    message: "PayDD Case ID is required when Completed",
+    path: ["po_number"],
   });
 
 type FormValues = z.infer<typeof schema>;
@@ -95,7 +99,11 @@ const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loadin
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+      <DialogContent
+        className="max-h-[90vh] max-w-2xl overflow-y-auto"
+        onInteractOutside={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => e.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle>{defaultValues ? "Edit Record" : "Add New Record"}</DialogTitle>
         </DialogHeader>
@@ -148,42 +156,34 @@ const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loadin
                 )}
               />
 
-              {/* Entity */}
               <FormField control={form.control} name="entity" render={({ field }) => (
                 <FormItem><FormLabel>Entity</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
               )} />
 
-              {/* District */}
               <FormField control={form.control} name="district" render={({ field }) => (
                 <FormItem><FormLabel>District</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
               )} />
 
-              {/* Area Manager */}
               <FormField control={form.control} name="area_manager" render={({ field }) => (
                 <FormItem><FormLabel>Area Manager</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
               )} />
 
-              {/* Vendor Name */}
               <FormField control={form.control} name="vendor_name" render={({ field }) => (
                 <FormItem><FormLabel>Vendor Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
               )} />
 
-              {/* Vendor Code */}
               <FormField control={form.control} name="vendor_code" render={({ field }) => (
                 <FormItem><FormLabel>Vendor Code</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
               )} />
 
-              {/* Requested Amount */}
               <FormField control={form.control} name="requested_amount" render={({ field }) => (
                 <FormItem><FormLabel>Requested Amount *</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
 
-              {/* Approved Amount */}
               <FormField control={form.control} name="approved_amount" render={({ field }) => (
                 <FormItem><FormLabel>Approved Amount *</FormLabel><FormControl><Input type="number" step="0.01" {...field} /></FormControl><FormMessage /></FormItem>
               )} />
 
-              {/* Deducted Amount (read-only) */}
               <div className="space-y-2">
                 <label className="text-sm font-medium">Deducted Amount</label>
                 <Input value={deducted.toFixed(2)} readOnly className="bg-muted" />
@@ -211,9 +211,13 @@ const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loadin
                 )}
               />
 
-              {/* PO Number */}
+              {/* PayDD Case ID */}
               <FormField control={form.control} name="po_number" render={({ field }) => (
-                <FormItem><FormLabel>PO Number</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem>
+                  <FormLabel>PayDD Case ID {status === "Completed" ? "*" : ""}</FormLabel>
+                  <FormControl><Input {...field} /></FormControl>
+                  <FormMessage />
+                </FormItem>
               )} />
 
               {/* Cheque Number - only when Completed */}
@@ -224,7 +228,6 @@ const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loadin
               )}
             </div>
 
-            {/* Remarks */}
             <FormField control={form.control} name="remarks" render={({ field }) => (
               <FormItem><FormLabel>Remarks / Comments</FormLabel><FormControl><Textarea {...field} rows={3} /></FormControl><FormMessage /></FormItem>
             )} />
