@@ -39,7 +39,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
               <div className="flex items-center gap-3">
                 <SidebarTrigger />
                 <div className="flex items-center gap-2.5">
-                  <img src="/favicon.ico" alt="GTM Hub" className="h-8 w-8" />
+                  <img src="/favicon.ico" alt="GTM Hub" className="h-10 w-auto" style={{ aspectRatio: '4/3' }} />
                   <h1 className="text-xl font-bold tracking-tight">GTM Hub</h1>
                 </div>
               </div>

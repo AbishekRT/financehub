@@ -61,8 +61,8 @@ const Auth = () => {
       <div className="hidden lg:flex lg:w-1/2 items-center justify-center bg-primary relative overflow-hidden">
         <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(217,71%,38%)_0%,hsl(217,71%,52%)_100%)]" />
         <div className="relative z-10 px-12 text-center">
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center">
-            <img src="/favicon.ico" alt="GTM Hub" className="h-16 w-16" />
+          <div className="mx-auto mb-6 flex items-center justify-center">
+            <img src="/favicon.ico" alt="GTM Hub" className="h-24 w-auto" style={{ aspectRatio: '4/3' }} />
           </div>
           <h1 className="text-5xl font-bold tracking-tight text-primary-foreground mb-4">
             Welcome to
@@ -82,8 +82,8 @@ const Auth = () => {
       <div className="flex w-full lg:w-1/2 items-center justify-center bg-background p-6">
         <Card className="w-full max-w-md border-border/50 shadow-lg">
           <CardHeader className="text-center pb-2">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center">
-              <img src="/favicon.ico" alt="GTM Hub" className="h-10 w-10" />
+            <div className="mx-auto mb-4 flex items-center justify-center">
+              <img src="/favicon.ico" alt="GTM Hub" className="h-14 w-auto" style={{ aspectRatio: '4/3' }} />
             </div>
             <CardTitle className="text-2xl font-bold tracking-tight">
               {isLogin ? "Sign in" : "Create account"}
