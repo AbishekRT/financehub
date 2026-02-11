@@ -19,21 +19,21 @@ export type Database = {
           area_manager_name: string
           company: string
           created_at: string
-          district: string
+          district: string | null
           id: string
         }
         Insert: {
           area_manager_name: string
           company: string
           created_at?: string
-          district: string
+          district?: string | null
           id?: string
         }
         Update: {
           area_manager_name?: string
           company?: string
           created_at?: string
-          district?: string
+          district?: string | null
           id?: string
         }
         Relationships: []
