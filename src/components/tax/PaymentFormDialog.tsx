@@ -93,14 +93,13 @@ const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loadin
   // Filter area managers by selected company
   const filteredManagers = areaManagers.filter((am) => am.company === company);
 
-  // Auto-update district when area manager changes
-  const handleAreaManagerChange = (name: string) => {
-    form.setValue("area_manager", name);
-    const match = areaManagers.find((am) => am.area_manager_name === name && am.company === company);
-    if (match) {
-      form.setValue("district", match.district);
-    }
-  };
+  const SRI_LANKA_DISTRICTS = [
+    "Ampara", "Anuradhapura", "Badulla", "Batticaloa", "Colombo",
+    "Galle", "Gampaha", "Hambantota", "Jaffna", "Kalutara",
+    "Kandy", "Kegalle", "Kilinochchi", "Kurunegala", "Mannar",
+    "Matale", "Matara", "Monaragala", "Mullaitivu", "Nuwara Eliya",
+    "Polonnaruwa", "Puttalam", "Ratnapura", "Trincomalee", "Vavuniya",
+  ];
 
   useEffect(() => {
     if (defaultValues) {
@@ -204,7 +203,7 @@ const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loadin
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Area Manager</FormLabel>
-                    <Select onValueChange={handleAreaManagerChange} value={field.value || ""}>
+                    <Select onValueChange={field.onChange} value={field.value || ""}>
                       <FormControl>
                         <SelectTrigger><SelectValue placeholder="Select area manager" /></SelectTrigger>
                       </FormControl>
@@ -221,9 +220,22 @@ const PaymentFormDialog = ({ open, onOpenChange, onSubmit, defaultValues, loadin
                 )}
               />
 
-              {/* District (auto-filled, read-only) */}
+              {/* District dropdown */}
               <FormField control={form.control} name="district" render={({ field }) => (
-                <FormItem><FormLabel>District</FormLabel><FormControl><Input {...field} readOnly className="bg-muted" /></FormControl><FormMessage /></FormItem>
+                <FormItem>
+                  <FormLabel>District</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value || ""}>
+                    <FormControl>
+                      <SelectTrigger><SelectValue placeholder="Select district" /></SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {SRI_LANKA_DISTRICTS.map((d) => (
+                        <SelectItem key={d} value={d}>{d}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
               )} />
 
               <FormField control={form.control} name="vendor_name" render={({ field }) => (
