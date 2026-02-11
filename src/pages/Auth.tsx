@@ -12,6 +12,7 @@ const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { session } = useAuth();
@@ -33,7 +34,7 @@ const Auth = () => {
         navigate("/");
       }
     } else {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: { emailRedirectTo: window.location.origin },
@@ -41,6 +42,13 @@ const Auth = () => {
       if (error) {
         toast.error(error.message);
       } else {
+        // Update display name if provided
+        if (displayName.trim() && data.user) {
+          await supabase
+            .from("profiles")
+            .update({ display_name: displayName.trim() })
+            .eq("id", data.user.id);
+        }
         toast.success("Check your email for a verification link");
       }
     }
@@ -50,30 +58,32 @@ const Auth = () => {
   return (
     <div className="flex min-h-screen">
       {/* Left Panel */}
-      <div className="hidden lg:flex lg:w-1/2 items-center justify-center bg-[hsl(0,72%,38%)] relative overflow-hidden">
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(0,72%,32%)_0%,hsl(0,72%,42%)_100%)]" />
+      <div className="hidden lg:flex lg:w-1/2 items-center justify-center bg-primary relative overflow-hidden">
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,hsl(217,71%,38%)_0%,hsl(217,71%,52%)_100%)]" />
         <div className="relative z-10 px-12 text-center">
-          <h1 className="text-5xl font-bold tracking-tight text-white mb-4">
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center">
+            <img src="/favicon.ico" alt="GTM Hub" className="h-16 w-16" />
+          </div>
+          <h1 className="text-5xl font-bold tracking-tight text-primary-foreground mb-4">
             Welcome to
           </h1>
-          <h2 className="text-6xl font-extrabold tracking-tight text-white">
+          <h2 className="text-6xl font-extrabold tracking-tight text-primary-foreground">
             GTM Hub
           </h2>
-          <p className="mt-6 text-lg text-white/80 max-w-md mx-auto">
+          <p className="mt-6 text-lg text-primary-foreground/80 max-w-md mx-auto">
             Your centralized platform for tax payment tracking and financial operations management.
           </p>
         </div>
-        {/* Decorative shapes */}
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-foreground/5 rounded-full -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary-foreground/5 rounded-full translate-y-1/2 -translate-x-1/2" />
       </div>
 
       {/* Right Panel */}
       <div className="flex w-full lg:w-1/2 items-center justify-center bg-background p-6">
         <Card className="w-full max-w-md border-border/50 shadow-lg">
           <CardHeader className="text-center pb-2">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-[hsl(0,72%,38%)]">
-              <span className="text-2xl font-bold text-white">G</span>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center">
+              <img src="/favicon.ico" alt="GTM Hub" className="h-10 w-10" />
             </div>
             <CardTitle className="text-2xl font-bold tracking-tight">
               {isLogin ? "Sign in" : "Create account"}
@@ -84,6 +94,19 @@ const Auth = () => {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {!isLogin && (
+                <div className="space-y-2">
+                  <Label htmlFor="displayName">Display Name</Label>
+                  <Input
+                    id="displayName"
+                    type="text"
+                    placeholder="Your name"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    className="h-11"
+                  />
+                </div>
+              )}
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -111,7 +134,7 @@ const Auth = () => {
               </div>
               <Button
                 type="submit"
-                className="w-full h-11 bg-[hsl(0,72%,38%)] hover:bg-[hsl(0,72%,32%)] text-white"
+                className="w-full h-11"
                 disabled={loading}
               >
                 {loading ? "Please wait..." : isLogin ? "Sign In" : "Sign Up"}
@@ -120,7 +143,7 @@ const Auth = () => {
             <div className="mt-6 text-center text-sm text-muted-foreground">
               {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
               <button
-                className="font-medium text-[hsl(0,72%,38%)] underline-offset-4 hover:underline"
+                className="font-medium text-primary underline-offset-4 hover:underline"
                 onClick={() => setIsLogin(!isLogin)}
               >
                 {isLogin ? "Sign Up" : "Sign In"}

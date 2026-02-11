@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      area_managers: {
+        Row: {
+          area_manager_name: string
+          company: string
+          created_at: string
+          district: string
+          id: string
+        }
+        Insert: {
+          area_manager_name: string
+          company: string
+          created_at?: string
+          district: string
+          id?: string
+        }
+        Update: {
+          area_manager_name?: string
+          company?: string
+          created_at?: string
+          district?: string
+          id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

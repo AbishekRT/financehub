@@ -34,14 +34,12 @@ const AppLayout = ({ children }: AppLayoutProps) => {
         <AppSidebar />
         <div className="flex-1 flex flex-col">
           {/* Header */}
-          <header className="sticky top-0 z-30 border-b bg-card/80 backdrop-blur-sm">
+          <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur-sm">
             <div className="flex items-center justify-between px-4 py-3 sm:px-6">
               <div className="flex items-center gap-3">
                 <SidebarTrigger />
-                <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[hsl(0,72%,38%)]">
-                    <span className="text-sm font-bold text-white">G</span>
-                  </div>
+                <div className="flex items-center gap-2.5">
+                  <img src="/favicon.ico" alt="GTM Hub" className="h-8 w-8" />
                   <h1 className="text-xl font-bold tracking-tight">GTM Hub</h1>
                 </div>
               </div>
@@ -56,7 +54,7 @@ const AppLayout = ({ children }: AppLayoutProps) => {
                   </Avatar>
                   <span className="hidden sm:inline text-sm font-medium">{displayName}</span>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuContent align="end" className="w-48 bg-popover">
                   <DropdownMenuItem onClick={() => navigate("/profile")} className="cursor-pointer">
                     <User className="mr-2 h-4 w-4" />
                     Profile
