@@ -1,4 +1,4 @@
-import { Receipt, ShoppingBag, FolderKanban } from "lucide-react";
+import { Receipt, ShoppingBag, FolderKanban, BarChart3 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
 import {
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sidebar";
 
 const items = [
+  { title: "Analytics", url: "/analytics", icon: BarChart3 },
   { title: "Tax Payments", url: "/", icon: Receipt },
   { title: "Merchandising", url: "/merchandising", icon: ShoppingBag },
   { title: "Other Projects", url: "/other-projects", icon: FolderKanban },
